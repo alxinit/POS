@@ -17,8 +17,11 @@
 
 ## Límites conocidos
 
-- La ejecución nativa no ha sido verificada porque faltan MSVC `link.exe`,
-  Windows SDK y herramientas de empaquetado.
+- MSVC 14.51, Windows SDK 10.0.26100.0 y WebView2 Runtime están disponibles;
+  `cargo check`, 18 pruebas Rust y Tauri release/MSI pasan. El MSI requiere
+  elevación para instalarse (`ALLUSERS=1`).
+- Se comprobó el ciclo principal Tauri con una base de validación aislada; la
+  base comercial preexistente fue preservada.
 - El esquema actual tiene una empresa implícita, sin tenant, sucursales,
   almacenes independientes ni sincronización.
 - El catálogo no incluye variantes, unidades de conversión, múltiples
@@ -26,8 +29,9 @@
 - No existe backend HTTP central ni PostgreSQL.
 - No existen integraciones fiscales, pagos externos, mensajería, hardware,
   eCommerce ni proveedores de recarga reales.
-- Las pruebas Node verifican frontend, SQL y restricciones SQLite; no sustituyen
-  pruebas Rust, IPC ni WebView2.
+- Las pruebas Node verifican frontend, SQL y restricciones SQLite. La suite
+  Rust y un flujo UI Tauri/IPC/WebView2 también se ejecutaron; la matriz no
+  declara probados otros módulos que no formaron parte del smoke test.
 
 ## Diseño objetivo
 

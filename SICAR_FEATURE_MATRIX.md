@@ -18,11 +18,11 @@ recursos propietarios. La clasificación siguiente distingue:
 
 | Funcionalidad de referencia | Módulo MEDINA POS | Estado actual | Trabajo necesario | Dependencias | Pruebas necesarias | Prioridad |
 |---|---|---|---|---|---|---|
-| Inicio de sesión seguro | Auth/usuarios | Base implementada; pendiente nativo | Validar sesiones, bloquear fuerza bruta y cerrar por inactividad en binario Windows | MSVC, Tauri, SQLx, Argon2 | Rust unitarias, pruebas Tauri, reinicio de sesión | P0 |
+| Inicio de sesión seguro | Auth/usuarios | Login nativo verificado en base aislada; bloqueo validado en Rust | Probar límites de intentos y expiración en interfaz/IPC, además del login tras reinicio | Tauri, SQLx, Argon2 | Rust unitarias, intentos fallidos, reinicio de sesión | P0 |
 | Roles y permisos | Usuarios/RBAC | Base implementada; pendiente nativo | Añadir permisos granulares más allá de administrador/cajero | Matriz RBAC actual | Invocaciones directas por rol y usuario | P0 |
 | Auditoría de operaciones | Audit log | Base implementada parcialmente | Centralizar actor, entidad, antes/después y motivo | Esquema y servicios actuales | Pruebas de escritura y exportación | P0 |
-| POS con búsqueda de catálogo | POS/productos | Base implementada; pendiente nativo | Optimizar catálogo grande, búsqueda instantánea e teclado configurable | Índices SQLite, permisos | Catálogo grande, concurrencia, tiempo de respuesta | P0 |
-| Código de barras/SKU | Productos/POS | Parcial | SKU y un barcode en tabla; faltan múltiples códigos, etiquetas y escáner dedicado | Esquema de variantes/barcodes | Buscar por SKU/barcode, duplicados, lector USB | P1 |
+| POS con búsqueda de catálogo | POS/productos | Flujo nativo verificado con catálogo de prueba | Optimizar catálogo grande, búsqueda y teclado configurable | Índices SQLite, permisos | Catálogo grande, concurrencia, tiempo de respuesta | P0 |
+| Código de barras/SKU | Productos/POS | Búsqueda SKU/barcode verificada por IPC; parcial en modelo | SKU y un barcode por producto; faltan múltiples códigos, etiquetas y prueba con lector físico | Esquema de variantes/barcodes | Buscar por SKU/barcode, duplicados, lector USB | P1 |
 | Carrito y cobro | POS/ventas | Implementado parcialmente; pendiente nativo | Completar atajos, venta por unidad/peso, espera/cotizaciones/pedidos | Modelo POS y caja | Cobro extremo, redondeo, atajos, stock | P0 |
 | Pagos divididos | Ventas/caja | Base implementada; pendiente nativo | Documentar reglas contables y completar efectivo/tarjeta/transferencia/otros | Métodos de pago extensibles | Split exacto, cambio, reintentos, reembolsos | P0 |
 | Descuentos/promociones | POS/ventas | Parcial | Descuentos monetarios básicos; faltan autorización granular, porcentajes, promociones y kits | Permisos y motor de promociones | Límites, vigencias, acumulación, auditoría | P1 |
@@ -31,7 +31,7 @@ recursos propietarios. La clasificación siguiente distingue:
 | Venta por unidad/peso | POS | Parcial | Persistir unidad de venta y conversión; integrar básculas compatibles | Unidad/variantes, hardware | Pieza, kilo, gramos, litros, metros, redondeo | P1 |
 | Variantes/kits/paquetes | Productos/POS | No iniciado | Crear variantes, componentes, disponibilidad y precio de kit | Migraciones de catálogo | Stock compuesto, precio, desensamble | P1 |
 | Ventas en espera/cotizaciones/pedidos | POS | No iniciado | Diseñar estados, vigencia, anticipos y recuperación | Ventas, clientes y caja | Reserva, vencimiento, cobro parcial, cancelación | P1 |
-| Catálogo de productos | Productos | Base implementada; pendiente nativo | Añadir servicios, imágenes, variantes, etiquetas, máximo/mínimo y unidades | Esquema actual | CRUD, stock negativo, duplicados | P1 |
+| Catálogo de productos | Productos | Alta y stock inicial verificados en Tauri aislado | Añadir servicios, imágenes, variantes, etiquetas, máximo/mínimo y unidades | Esquema actual | CRUD, stock negativo, duplicados | P1 |
 | Categorías/departamentos/marcas | Productos | Base implementada; pendiente nativo | Separar departamento de categoría y completar marcas/jerarquías | Esquema inicial | Jerarquías, filtros, reportes | P1 |
 | Stock disponible/reservado | Inventario | Parcial: disponible y mínimo | Incorporar reservado, comprometido, almacén y lotes | Inventario avanzado | Reservas, traspasos, cancelación | P1 |
 | Almacenes/traspasos | Inventario | No iniciado | Inventario por almacén, origen/destino y recepción | Multisucursal | Doble asiento, faltantes, duplicados | P1 |
@@ -47,7 +47,7 @@ recursos propietarios. La clasificación siguiente distingue:
 | Proveedores | Proveedores | Base implementada; pendiente nativo | Añadir fiscal, contactos, cuentas bancarias y productos por proveedor | Esquema actual | CRUD, privacidad, duplicados | P1 |
 | Compras/recepción | Compras | Base implementada; pendiente nativo | Órdenes, recepciones parciales, facturas/gastos y devoluciones | Compras y proveedores | Recepción parcial, costo, auditoría | P1 |
 | Cuentas por pagar | Compras/finanzas | No iniciado | Órdenes/facturas, vencimientos, pagos parciales y saldos | Compras, proveedores y caja/banco | Abono, vencimiento, devolución | P1 |
-| Apertura/cierre de caja | Caja | Base implementada; pendiente nativo | Validar conciliación contra operaciones reales y cortes X/Z | Caja/ventas | Saldo, diferencias, turno único | P0 |
+| Apertura/cierre de caja | Caja | Apertura y venta efectivo probadas en Tauri aislado; cierre pendiente | Validar conciliación contra operaciones reales y cortes X/Z | Caja/ventas | Saldo, diferencias, turno único | P0 |
 | Arqueo/retiros/gastos/ingresos | Caja | Base implementada parcialmente | Completar categorías, aprobaciones y evidencia | Caja y RBAC | Límites, conciliación, idempotencia | P1 |
 | Cuentas bancarias/transferencias | Caja/finanzas | No iniciado | Transferencias, conciliación y movimientos por cuenta | Base financiera nueva | Conciliación, reversión | P2 |
 | Reportes comerciales | Reportes | Base implementada parcialmente | Añadir productos sin movimiento, rentabilidad, sucursales, caducidades y exportación PDF | Ventas/compras/inventario | Fórmulas, periodos, exportación | P1 |
@@ -59,7 +59,7 @@ recursos propietarios. La clasificación siguiente distingue:
 | Recargas/servicios externos | Multiservicios | No iniciado | Integrar proveedores autorizados y ledger | Contratos reales | Exitosas, pendientes, reversión | P3 |
 | Órdenes de servicio/taller | Taller | No iniciado | Equipos, diagnóstico, técnicos, refacciones y entrega | Inventario, POS y clientes | Estado, anticipo, garantía | P2 |
 | Hardware térmico/báscula/cajón | Dispositivos | Parcial: ticket de diálogo; hardware no probado | Administrador de dispositivos y detección comprobada | Windows, controladores | 58/80, etiquetas, cajón, báscula, cliente | P1 |
-| Aplicación Windows | Escritorio | Implementada parcialmente; nativo bloqueado | Completar build y empaquetado con MSVC/SDK | Visual Studio, Windows SDK, WebView2 | Limpia, actualización, reinstalación | P0 |
+| Aplicación Windows | Escritorio | EXE y MSI x64 generados; app ejecutada en Tauri/WebView2; instalación UAC pendiente | Instalar MSI por máquina y probar en entorno limpio/actualización | MSVC/SDK listos; aprobación administrativa | Limpia, actualización, reinstalación | P0 |
 | Aplicaciones móviles/web admin | Multidispositivo | No iniciado | Diseñar API y clientes; no reutilizar automáticamente Tauri nativo | Backend central | Sesiones, permisos, sincronización | P3 |
 | Seguridad y respaldos | Seguridad/ops | Base implementada parcialmente | Completar cifrado, auditoría, restauración probada y retención | Tauri/SQLite/Rust | Copia, restauración, integridad, permisos | P0 |
 | Diseño claro/oscuro | UI | Base implementada; pendiente visual nativo | Validar contraste, accesibilidad, táctil y tamaños | CSS/Tailwind | Navegadores y WebView en tamaños reales | P1 |

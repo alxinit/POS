@@ -2,6 +2,21 @@
 
 ## 2026-12-29
 
+- Inicializado Git en la raíz correcta; commit inicial
+  `b3d7c11e661eb87e460255dc2f92ae92c07aac93`. `.gitignore` excluye build,
+  instaladores, bases locales, secretos y temporales.
+- Verificados MSVC x64, `link.exe`, `cl.exe`, Windows SDK 10.0.26100.0 y Rust
+  `x86_64-pc-windows-msvc`; `cargo check`, `cargo fmt --check` y 18 pruebas
+  Rust pasan.
+- Generados EXE de release y MSI x64 con icono/metadatos en
+  `ejecutable/entrega-2026-12-29`, sin sobrescribir los binarios anteriores.
+- Smoke test Tauri/WebView2 aislado completó setup, login, producto/barcode,
+  apertura de caja, venta e inventario. Reinicio confirmó persistencia de la
+  venta y stock; la base comercial preexistente no se modificó.
+- Ajustado `ejecutable/compilar.cmd` para usar un target temporal y carpeta de
+  entrega nueva, evitando sobrescribir ejecutables existentes.
+- El MSI declara `ALLUSERS=1`. La instalación por máquina permanece pendiente
+  de autorización interactiva UAC; el paquete no está firmado.
 - Completada la auditoría documental y estructural de la Fase 0.
 - Investigadas las capacidades públicas de SICAR X sin copiar recursos
   propietarios ni marcas.

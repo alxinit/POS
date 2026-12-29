@@ -1,5 +1,22 @@
 # Trabajo pendiente real
 
+## Estado actual de compilación/entrega — 2026-12-29
+
+- [x] Git inicializado en la raíz y commit inicial creado.
+- [x] MSVC x64 y Windows SDK 10.0.26100.0 detectados; Rust usa
+  `x86_64-pc-windows-msvc`.
+- [x] `cargo check`, `cargo test` (18/18), `cargo fmt --check`,
+  `npm test` (25/25), `npm run test:db` (23/23) y `npm run build` pasaron.
+- [x] Tauri generó un EXE de release y MSI real en
+  `ejecutable\entrega-2026-12-29`.
+- [x] Prueba Tauri aislada: setup, login, producto, stock inicial, caja, barcode,
+  cobro, historial e inventario; login/venta/stock sobrevivieron al reinicio.
+- [ ] Instalar el MSI por máquina y verificar inicio instalado. El paquete
+  declara `ALLUSERS=1`; requiere PowerShell elevado y autorización UAC. El
+  comando exacto está en `documentation\windows-build-and-installation.md`.
+- [ ] No validar contra la base comercial preexistente hasta contar con un
+  respaldo verificado y autorización para operar sobre esos datos.
+
 ## Fase 0 — Auditoría y matriz
 
 - [x] Inspeccionar estructura React, Rust, servicios, repositorios y migraciones.
@@ -10,25 +27,23 @@
 - [x] Crear `MEDINA_ARCHITECTURE.md`.
 - [x] Ejecutar build y suites Node/SQLite disponibles.
 
-## Bloqueante del entorno Windows
+## Pruebas de plataforma pendientes
 
-- [ ] Modificar Visual Studio Community 2026 para instalar
-  `Microsoft.VisualStudio.Component.VC.Tools.x86.x64` y un Windows SDK
-  compatible (por ejemplo, `Microsoft.VisualStudio.Component.Windows11SDK.26100`).
-  La instancia está instalada, pero no contiene MSVC ni SDK; faltan `link.exe`,
-  `vcvars64.bat` y las carpetas `Windows Kits\10\Include`, `Lib` y `bin`.
-  Esta sesión no es administradora; no se ejecutó ni se intentó eludir UAC.
-  Después, comprobar `VsDevCmd.bat`, repetir `cargo check`, `cargo test`,
-  `npm run tauri -- dev` y generar el instalador.
-- [ ] Generar y probar el instalador Tauri en Windows 10/11.
-- [ ] Cuando se instalen MSVC/SDK, ejecutar `ejecutable\compilar.cmd` desde
-  Developer Command Prompt, validar que `ejecutable\MEDINA-POS.exe` inicia,
-  persiste SQLite y funciona en un Windows limpio con WebView2.
+- [ ] Instalar el MSI generado después de autorizar UAC. El EXE de release ya
+  fue ejecutado desde una carpeta aislada; no se ha instalado en Program Files.
+- [ ] Probar instalación, actualización y desinstalación en Windows limpio.
+- [ ] Probar el flujo instalado sobre una copia de respaldo, no sobre la base
+  comercial existente. El WebView2 Runtime está presente en esta máquina.
+
+Las menciones de ausencia de `link.exe` en notas de fases anteriores son
+históricas: el toolchain y las pruebas de compilación ahora están disponibles.
+Los módulos no incluidos en la prueba aislada permanecen pendientes por falta
+de cobertura de integración específica, no por un bloqueo de MSVC.
 
 ## Seguridad y base de datos
 
-- [ ] Compilar/verificar el asistente, la autenticación Argon2 y el alta atómica
-  del primer administrador en Windows.
+- [x] Compilar/verificar el asistente, la autenticación Argon2 y el alta atómica
+  del primer administrador en Windows, usando una base de validación aislada.
 - [ ] Ejecutar la matriz ampliada de permisos Rust y pruebas de invocación de
   comandos desde una cuenta cajero; cubrir catálogo, inventario, ventas,
   clientes, caja, proveedores, compras, reportes, usuarios, configuración y
@@ -41,10 +56,10 @@
   autorización de cajero, idempotencia, IVA incluido/desglosado y su snapshot,
   pagos divididos, reversiones completas y parciales, selección de turno,
   inventario, caja, reintentos concurrentes y rollback en backend nativo.
-- [ ] Ejecutar las pruebas Rust nuevas de cálculo/reparto de devoluciones y
-  denegación directa de `return_sale` al cajero cuando MSVC esté disponible;
-  completar integración real en Tauri y verificar que la caja de efectivo
-  requiera turno abierto para el reembolso.
+- [x] Ejecutar las pruebas Rust nuevas de cálculo/reparto de devoluciones y
+  denegación directa de `return_sale` al cajero (`cargo test`, 18/18).
+- [ ] Completar integración real en Tauri de devoluciones y verificar que el
+  reembolso en efectivo requiera turno abierto.
 - [ ] Compilar y probar el CRUD/RBAC de clientes y la selección en POS en
   backend nativo.
 - [ ] Compilar y probar movimientos idempotentes de inventario/RBAC en SQLx
@@ -78,9 +93,8 @@
 - [x] Implementar esquema, servicio transaccional y UI admin para devoluciones
   parciales, historial, idempotencia, cálculo histórico, inventario y caja;
   pruebas SQLite cubren devoluciones sucesivas, rollback y locking concurrente.
-- [ ] Ejecutar el servicio y las pruebas unitarias/RBAC de devoluciones con
-  SQLx en Windows después de instalar el toolchain MSVC/SDK; Node sólo verifica
-  SQLite, no invoca `return_sale`.
+- [ ] Ejecutar el servicio de devoluciones parciales de extremo a extremo con
+  SQLx/Tauri; Node verifica esquema y SQL, no sustituye esa integración.
 
 ## Frontend y entrega
 

@@ -12,18 +12,18 @@ matriz.
 ## Estado global
 
 La aplicación tiene una base funcional de local administrativo/POS con 13
-migraciones versionadas y módulos React/Rust. El frontend y 25 pruebas Node
-pasaron el 29-12-2026. La ejecución Tauri/Rust, MSVC/Windows SDK y el
-instalador siguen bloqueados por el entorno y requieren autorización del usuario
-para instalar componentes de Visual Studio.
+migraciones versionadas y módulos React/Rust. Frontend, 18 pruebas Rust y el
+flujo principal Tauri/WebView2 fueron verificados el 29-12-2026. MSVC y SDK
+están instalados. El MSI real se generó, pero su instalación por máquina aún
+requiere autorización UAC. La base comercial existente no se tocó.
 
 ## Fases obligatorias
 
 | Orden | Fase | Estado | Entregable mínimo |
 |---:|---|---|---|
-| 0 | Auditoría y matriz | En progreso completado | `SICAR_FEATURE_MATRIX.md`, `MEDINA_ARCHITECTURE.md`, matriz y evidencia |
-| 1 | Consolidación POS | Iniciado | Atajos, barcode, unidades/peso, espera, cotizaciones, promociones y devoluciones verificadas |
-| 2 | Inventario avanzado | Iniciado | Variantes, almacenes, lotes, serie, caducidad, traspasos y kardex |
+| 0 | Auditoría y matriz | Completado | `SICAR_FEATURE_MATRIX.md`, `MEDINA_ARCHITECTURE.md`, matriz y evidencia |
+| 1 | Consolidación POS | En progreso; flujo básico verificado | Atajos, barcode, unidades/peso, espera, cotizaciones, promociones y devoluciones verificadas |
+| 2 | Inventario avanzado | En progreso; venta/stock verificados | Variantes, almacenes, lotes, serie, caducidad, traspasos y kardex |
 | 3 | Compras/proveedores | Base implementada | Órdenes, recepción parcial, facturas, cuentas por pagar y devoluciones |
 | 4 | Clientes/crédito/cobranza | Iniciado | Crédito, cobranza, abonos, estados de cuenta y puntos |
 | 5 | Caja/finanzas | Base implementada parcialmente | Cierres X/Z, arqueos, bancos, conciliación y flujo de efectivo |
@@ -39,13 +39,13 @@ para instalar componentes de Visual Studio.
 | 15 | Multidispositivo | Diseño pendiente | API reusable y aplicaciones separadas |
 | 16 | Seguridad | En progreso | Auditoría completa, RBAC granular y restauración probada |
 | 17 | Diseño/optimización | En progreso | Identidad propia, accesibilidad y rendimiento |
-| 18 | Pruebas integrales | Bloqueada parcialmente | MSVC/SDK, Rust, Tauri y E2E nativo |
-| 19 | Compilación Windows | Bloqueada | EXE/MSI/NSIS, prueba limpia y actualización |
+| 18 | Pruebas integrales | En progreso | Ampliar cobertura Tauri; 18 pruebas Rust y flujo POS aislado pasan |
+| 19 | Compilación Windows | EXE/MSI generados; instalación pendiente | UAC, Windows limpio, actualización y desinstalación |
 
 ## Próximos pasos recomendados
 
-1. Instalar en Windows los componentes MSVC y SDK, con autorización/elevación
-   legítima del usuario, y ejecutar las pruebas Rust/Tauri.
+1. Instalar el MSI generado tras obtener autorización UAC, sin usar la base
+   comercial existente como fixture de prueba.
 2. Completar el POS antes de ampliar nuevos módulos:
    barcode y unidades/peso, atajos configurables, ventas en espera,
    cotizaciones y motor básico de promociones.

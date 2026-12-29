@@ -6,26 +6,28 @@ React, TypeScript y SQLite local.
 ## Estado de implementación
 
 - La interfaz web se compila y puede ejecutarse con Vite.
-- Tauri inicializa SQLite en el directorio persistente de datos de la aplicación
-  y aplica las migraciones al iniciar; la ejecución nativa aún requiere
-  autorización para instalar el componente C++ que falta en Visual Studio.
+- Tauri inicializa SQLite en el directorio persistente de datos y aplica
+  migraciones al iniciar. Rust/Tauri se compilaron en Windows con MSVC x64 y
+  Windows SDK 10.0.26100.0.
 - El asistente inicial, alta transaccional del administrador y autenticación
-  Argon2 ya están implementados, pero pendientes de verificación nativa. El
-  login limita a cinco los fallos por usuario en 15 minutos y aplica un
-  bloqueo temporal de otros 15 minutos.
+  Argon2 se probaron en Tauri usando una base aislada. El login limita a cinco
+  los fallos por usuario en 15 minutos y aplica un bloqueo temporal de otros
+  15 minutos.
 - El asistente inicial y login se conectan a comandos Tauri/SQLite; el primer
   administrador usa Argon2 y no hay claves predeterminadas.
 - El catálogo de productos, categorías y marcas ya tiene consultas y operaciones
-  SQLite transaccionales, autorizadas en backend; su ejecución nativa queda
-  pendiente por el linker MSVC faltante. Cajeros no pueden abrir rutas
+  SQLite transaccionales, autorizadas en backend. Se creó un producto y stock
+  inicial en una prueba nativa aislada; cajeros no pueden abrir rutas
   administrativas.
 - La caja ya cuenta con apertura/cierre de turno, entradas, retiros, gastos,
   historial y diferencias de efectivo, con autorización por rol e idempotencia.
-  El backend aún requiere compilación y prueba nativa.
+  Se verificó apertura de caja y cobro efectivo en Tauri; faltan pruebas de
+  cierre, arqueos y movimientos menos comunes.
 - El POS consulta productos reales y registra ventas mediante un servicio
   transaccional: valida precios, impuestos, descuentos y existencias en Rust,
   guarda pagos, movimientos de inventario y efectivo, y admite reintentos
-  idempotentes. Requiere todavía compilación y prueba nativa de Rust.
+  idempotentes. Se probó una venta en efectivo por IPC en Tauri; pagos divididos
+  y devoluciones aún requieren integración visual adicional.
 - El historial presenta ventas propias al cajero y todas al administrador;
   ambos pueden consultar/reimprimir sus tickets o guardarlos como PDF desde el
   diálogo de impresión del sistema. El ticket ofrece anchos de 58 y 80 mm; la
@@ -47,6 +49,12 @@ React, TypeScript y SQLite local.
   desde SQLite y permite exportar un resumen CSV. Reportes agrega ventas por
   periodo, pagos, productos y exportación CSV; la ganancia sólo se informa si
   las ventas del periodo tienen costos históricos persistidos.
+- El EXE de release y MSI se generaron en
+  `ejecutable/entrega-2026-12-29`. El MSI es por máquina y su instalación aún
+  requiere autorización UAC; los artefactos preexistentes no se sobrescribieron.
+- La prueba nativa de smoke test usó un identificador y SQLite aislados, y
+  verificó que venta y existencias persisten después de reiniciar. No se tocó
+  la base comercial que ya existía en el perfil del usuario.
 - Usuarios permite crear, editar, activar/desactivar cuentas y cambiar entre
   administrador y cajero. Las contraseñas se hashean con Argon2; el backend
   protege el último administrador, impide la autodesactivación y revoca sesiones

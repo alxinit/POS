@@ -11,8 +11,16 @@ Se generaron `SICAR_FEATURE_MATRIX.md`, `MEDINA_ROADMAP.md` y
 - `npm run build` pasó con 3071 módulos transformados.
 - `npm test` pasó 25/25 pruebas Node.
 - `npm run test:db` pasó 23/23 pruebas SQLite.
-- Las pruebas Rust/Tauri/WebView2, hardware físico y el instalador siguen
-  bloqueados por la ausencia de MSVC, Windows SDK y linker `link.exe`.
+- Visual Studio Installer confirma MSVC x64 y Windows SDK 10.0.26100.0
+  instalados; `link.exe`, `cl.exe` y el target Rust MSVC se detectaron.
+- `cargo check` y `cargo test` pasaron; las 18 pruebas Rust pasaron.
+- `cargo fmt --check` pasó; Tauri produjo un EXE de release y un MSI real.
+- Se probó el arranque WebView2, asistente, login, producto, apertura de caja,
+  lectura de barcode, venta, inventario e historial en una base aislada. Tras
+  cerrar y reiniciar se verificó la persistencia de la venta y las existencias.
+- La base de datos de producción ya existente no se abrió ni modificó.
+- El MSI es por máquina (`ALLUSERS=1`); la instalación requiere autorización
+  administrativa UAC y queda pendiente. Tampoco se probó impresora física.
 - La matriz distingue evidencia de pantalla, esquema, SQL, backend y ejecución
   nativa; no declara terminado lo que sólo tiene una ruta React o migración.
 
@@ -22,9 +30,9 @@ Fecha de auditoría: 2026-12-26
 
 El proyecto parte de una plantilla Tauri 2 + React. Tiene asistente inicial,
 autenticación, catálogo, caja y un flujo inicial de ventas conectados a SQLite.
-El frontend compila y las migraciones/persistencia de ventas pasan pruebas
-SQLite; los comandos y servicios Rust aún no se han compilado ni probado en
-Windows porque falta el linker MSVC `link.exe`.
+El frontend y backend Rust compilan en Windows; las pruebas Node, SQLite y Rust
+pasan. Se verificó el flujo principal Tauri/WebView2 usando un identificador y
+base aislados. La instalación del MSI por máquina requiere autorización UAC.
 
 ## Clasificación por funcionalidad
 
@@ -33,31 +41,33 @@ Windows porque falta el linker MSVC `link.exe`.
 | Toolchain y dependencias frontend | TERMINADA Y VERIFICADA | Versiones inspeccionadas; `npm run build` termina correctamente. |
 | Interfaz de navegación y layout | IMPLEMENTADA PERO NO VERIFICADA COMPLETAMENTE | Dashboard, POS, productos y caja compilan; no hay prueba de todos los tamaños, temas y rutas con Tauri nativo. |
 | Tema claro/oscuro | IMPLEMENTADO PERO NO VERIFICADO EN TAURI | Alternador persistente en el encabezado, detección inicial de preferencia del sistema y estilos de superficie/contraste oscuro; falta revisión visual/accesible en Windows. |
-| Asistente inicial | IMPLEMENTADA PERO NO VERIFICADA EN WINDOWS | Siete pasos capturan negocio, giros, impuestos, inventario, tickets y administrador. La UI se recorrió en navegador; guardar está desactivado fuera de Tauri. Backend transaccional aún no pudo compilarse. |
-| Creación del primer administrador | IMPLEMENTADA PERO NO VERIFICADA EN WINDOWS | Se crea dentro de la transacción de configuración y contraseña usa Argon2; sin credenciales predeterminadas. |
-| Inicio/cierre de sesión | IMPLEMENTADA PERO NO VERIFICADA EN WINDOWS | Comandos Tauri validan credenciales Argon2, guardan intentos fallidos por usuario en SQLite, bloquean tras cinco fallos por 15 minutos y mantienen tokens en memoria con expiración por inactividad de 12 horas. No se verificó con ejecución nativa. |
+| Asistente inicial | VERIFICADA EN TAURI AISLADO | Se completaron los siete pasos y se guardó la configuración inicial en la base de validación. No se usó la base existente del usuario. |
+| Creación del primer administrador | VERIFICADA EN TAURI AISLADO | El alta transaccional creó el administrador de prueba; la contraseña usa Argon2 y no hay credenciales predeterminadas. |
+| Inicio/cierre de sesión | VERIFICADO EN TAURI AISLADO | Se inició sesión antes y después de reiniciar la aplicación. Los límites de intentos y expiración también pasan en la suite Rust. |
 | Política CSP de Tauri | IMPLEMENTADA Y CONFIGURADA | La compilación de producción permite sólo recursos locales, IPC y datos de imagen; deshabilita objetos embebidos. La CSP de desarrollo permite HMR únicamente en localhost y puertos Vite configurados. `tauri info` lee la política; la aplicación WebView nativa aún requiere MSVC para validación de ejecución. |
-| Dashboard | IMPLEMENTADA PERO NO VERIFICADA EN WINDOWS | Consulta ventas de hoy/ayer, transacciones, unidades, productos/clientes activos, existencias bajas, seis ventas recientes, ventas de siete días, productos más vendidos de 30 días y caja abierta; incluye gráficas reales y exportación CSV. UI y consultas SQLite fixture pasaron; Rust no se pudo compilar por `link.exe`. |
-| Punto de venta | IMPLEMENTADA PERO NO VERIFICADA EN WINDOWS | Busca productos reales, controla turno, carrito y métodos de pago; ahora admite cobro dividido entre efectivo/tarjeta/transferencia. Rust exige que los importes asignados sumen exactamente el total, calcula cambio sobre la parte en efectivo y registra sólo ese efectivo en caja dentro de la venta idempotente/transaccional. UI, persistencia de pagos múltiples e informes por método pasan build/Node; falta ejecutar Rust nativo. |
-| Productos | IMPLEMENTADA PERO NO VERIFICADA EN WINDOWS | Catálogo conectado a consultas SQLite; alta/edición/desactivación transaccionales con auditoría, stock inicial y validación de SKU/código. Frontend usa comandos Tauri y configuración real de impuestos/inventario. `npm run build` pasó; backend no compila aún por falta de `link.exe`. |
-| Inventario y movimientos | IMPLEMENTADA PERO NO VERIFICADA EN WINDOWS | Vista de existencias y movimientos; admin puede registrar entradas/salidas con validación, stock no negativo para salidas, permiso backend, auditoría y clave idempotente. Aplicación SQLx no se ejecutó por falta de `link.exe`; esquema/índice sí pasan prueba SQLite. |
+| Dashboard | VERIFICADO EN TAURI AISLADO | Mostró indicadores reales tras registrar una venta, existencias y caja; siguen pendientes pruebas exhaustivas de rangos y exportación desde WebView2. |
+| Punto de venta | VERIFICADO EN TAURI AISLADO | Lectura por código de barras, carrito, efectivo recibido, creación de folio y ticket operaron por IPC/SQLx; el cargo se registró en SQLite. Pagos divididos y devoluciones no se probaron visualmente en esta sesión. |
+| Productos | VERIFICADOS EN TAURI AISLADO | Se creó un producto con SKU/barcode y stock inicial desde la UI; quedó visible luego del reinicio. |
+| Inventario y movimientos | VERIFICADOS EN TAURI AISLADO | La venta redujo stock de 20 a 19 y escribió movimiento de salida; ambos sobrevivieron al reinicio. |
 | Categorías y marcas | IMPLEMENTADA PERO NO VERIFICADA EN WINDOWS | Consulta y alta SQLite mediante comandos autorizados; sin pruebas de ejecución nativa por falta de `link.exe`. |
 | Clientes | IMPLEMENTADA PERO NO VERIFICADA EN WINDOWS | CRUD, datos de contacto, resumen e historial de compras con tickets conectados a SQLite. Admin gestiona y consulta historial; ambos roles usan en POS una búsqueda limitada a id/nombre/teléfono/correo. `npm run build` y pruebas SQLite pasan; SQLx/Rust no se compilaron por falta de `link.exe`. |
 | Proveedores | IMPLEMENTADA PERO NO VERIFICADA EN WINDOWS | Directorio con alta, edición, desactivación, búsqueda, contacto y totales/número de compras recibidas. Backend requiere `suppliers:manage`, valida datos y registra auditoría transaccional; pruebas SQLite cubren agregados y filtro de inactivos. Los comandos Rust aún no están compilados en Windows por falta de `link.exe`. |
 | Ventas, historial y devoluciones parciales | IMPLEMENTADAS; FRONTEND/SQL VERIFICADOS, RUST/TAURI NATIVO PENDIENTES | Administrador puede devolver cantidades parciales o el saldo completo después de otras devoluciones; el cajero sigue limitado por `sales:refund` verificado en Rust. La migración 0013 registra unidades devueltas, motivo, usuario autorizador, historial, asignación de reembolsos, movimientos de inventario/caja y estado activo/parcial/devuelto. El backend calcula centavos con snapshots de venta, actualiza cantidades con condición atómica y ejecuta el flujo en una transacción; solicitudes usan clave idempotente. Reportes, dashboard, clientes y tickets descuentan/muestran devoluciones parciales. Build y pruebas SQLite pasan; SQLx/Rust, IPC y WebView2 no se han ejecutado por falta de `link.exe`. |
-| Caja, turnos, gastos | IMPLEMENTADA PERO NO VERIFICADA EN WINDOWS | Apertura/cierre transaccionales, entradas/retiros/gastos, saldo esperado, diferencia, historial limitado y claves idempotentes; cajero opera sólo sus turnos y admin puede consultar todos. Frontend compila; falta compilar/probar backend nativo. |
+| Caja, turnos, gastos | APERTURA Y VENTA VERIFICADAS EN TAURI AISLADO | Se abrió un turno con $100 y una venta en efectivo de $10 se registró desde el POS. Cierre, arqueo, gastos, retiros y diferencias requieren pruebas adicionales. |
 | Compras y recepción | IMPLEMENTADA PERO NO VERIFICADA EN WINDOWS | Registro de recepción con proveedor opcional, líneas de producto, costo unitario y notas; el backend valida y recalcula importes, actualiza existencias y último costo, añade movimientos de inventario y auditoría en una transacción idempotente. Incluye historial y detalle. SQLx/Rust todavía no pudo compilarse por falta de `link.exe`; consultas/esquema SQLite y build frontend se verifican por separado. |
 | Reportes | IMPLEMENTADA PERO NO VERIFICADA EN WINDOWS | Resumen de ventas por periodo, tendencia diaria, métodos de pago, productos más vendidos, descuentos/impuestos y exportación CSV; consulta SQLite bajo `reports:read`. La migración 0008 guarda costo histórico al vender; no se inventan ganancias de ventas anteriores sin ese dato. Build y pruebas Node cubren frontend y SQL, no los comandos Rust nativos. |
 | Usuarios, roles y permisos | IMPLEMENTADA PERO NO VERIFICADA EN WINDOWS | Panel admin de cuentas: alta, edición, Argon2, roles admin/cajero y activación/desactivación. Backend exige `users:manage`, protege el último administrador, impide autodesactivación y revoca sesiones al cambiar rol/estado/contraseña. La compilación Rust/Tauri y pruebas nativas siguen bloqueadas por `link.exe`. |
 | Matriz RBAC en backend | IMPLEMENTADA, PRUEBA AMPLIADA NO EJECUTADA | Revisión de comandos/servicios: operaciones administrativas consultan permisos en Rust; caja limita turnos/movimientos a su propietario salvo admin y ventas filtra historial propio del cajero. El test Rust incluye un intento directo del cajero de llamar `reverse_sale` y comprueba denegación sin escritura; falta ejecutarlo con MSVC. |
 | Configuración | IMPLEMENTADA PERO NO VERIFICADA EN WINDOWS | Pantalla para consultar/editar perfil comercial, impuestos y moneda, inventario y ticket. Los comandos requieren `settings:manage`, validan el payload y guardan perfil, tasa estándar, impuestos, inventario, ticket y auditoría dentro de una transacción. Moneda, preferencias y logotipo local PNG/JPEG/WebP (máximo 256 KiB) se aplican en POS/historial; selector y vista previa se probaron en navegador. El nombre de impresora no omite el diálogo del sistema. Rust/Tauri no se ha podido compilar por falta de `link.exe`. |
 | SQLite y migraciones | IMPLEMENTADA PERO NO VERIFICADA COMPLETAMENTE | Trece migraciones aplicadas con SQLite de Node (34 tablas), con reversión completa, devoluciones parciales y snapshot del tratamiento de IVA por línea; los tests SQLx/Rust no pudieron compilar por falta de `link.exe`. |
-| Inicialización de base persistente | IMPLEMENTADA PERO NO VERIFICADA COMPLETAMENTE | Código usa el directorio de datos de Tauri; no se ejecutó la aplicación nativa para confirmar la ruta en Windows. |
+| Inicialización de base persistente | VERIFICADA EN TAURI AISLADO | El identificador temporal creó SQLite en `%APPDATA%\\com.medina-pos.validation`; login, venta y stock persistieron tras cerrar/reabrir. La base de producción existente se preservó. |
 | Respaldos y restauración | IMPLEMENTADA PERO NO VERIFICADA EN TAURI | Crea snapshots locales con `VACUUM INTO`, valida integridad y claves foráneas, exige `backups:manage`, audita operaciones y conserva los respaldos en datos de usuario. La restauración se prepara, cierra la app y se aplica antes de abrir el pool en el siguiente arranque; se guarda un snapshot automático previo. SQLx/Tauri no se pudo compilar por falta de `link.exe`. |
 | Tickets, impresión y PDF | IMPLEMENTADA PERO NO VERIFICADA EN WINDOWS | Ticket reimprimible desde la venta y el historial, con ancho 58/80 mm, impresión/guardar como PDF desde diálogo del sistema, imágenes locales incrustadas PNG/JPEG/WebP limitadas y validadas por backend e información fiscal/de contacto del negocio. No se ha validado hardware físico ni la ventana de impresión en Tauri nativo. |
 | Compilación frontend | TERMINADA Y VERIFICADA | `npm run build` pasa; chunk principal 453.45 kB, gráficas compartidas 430.88 kB y módulo dashboard 27.17 kB. |
-| Compilación, ejecución e instalador Windows | BLOQUEADA POR EL ENTORNO | Está instalado Visual Studio Community 2026 (18.11), pero no su componente MSVC `Microsoft.VisualStudio.Component.VC.Tools.x86.x64` ni Windows SDK (p. ej. `Microsoft.VisualStudio.Component.Windows11SDK.26100`); no existen `link.exe`, `vcvars64.bat` ni directorios SDK. La sesión no es administradora. No existe un `.exe` nativo previo. Se preparó `ejecutable\\compilar.cmd`, que comprueba prerrequisitos y compilará/copiará el `.exe` real con Tauri `--no-bundle` cuando MSVC/SDK estén instalados. No se repitió una compilación que falló por el mismo prerrequisito; WebView2 e instalador siguen sin probarse. |
-| Git | NO DISPONIBLE | La carpeta del proyecto no contiene repositorio Git; no se creó ningún commit. |
+| Compilación Rust/Windows | VERIFICADA | VS Community 2026 18.11.3, MSVC 14.51.36231, Windows SDK 10.0.26100.0 y target `x86_64-pc-windows-msvc`; `cargo check`, `cargo test` (18 pruebas) y `cargo fmt --check` pasan. |
+| Tauri y WebView2 | VERIFICADOS EN EJECUCIÓN AISLADA | Se compiló el EXE de release, se ejecutó en WebView2 159.0.4402.78 y se validó IPC/SQLite del flujo principal. |
+| EXE e instalador MSI | GENERADOS, MSI PENDIENTE DE INSTALACIÓN | Nuevos artefactos: `ejecutable\\entrega-2026-12-29\\MEDINA POS.exe` y `MEDINA POS_0.1.0_x64_en-US.msi`. Incluyen metadatos e icono; no están firmados. El MSI indica `ALLUSERS=1` y exige UAC, que no se pudo autorizar en esta sesión. Se preservaron los artefactos anteriores. |
+| Git | INICIALIZADO | Commit inicial `b3d7c11e661eb87e460255dc2f92ae92c07aac93`; estado limpio tras el commit. |
 
 ## Arquitectura presente
 

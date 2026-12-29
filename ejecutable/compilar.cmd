@@ -23,6 +23,21 @@ if not defined WindowsSdkDir (
     exit /b 1
 )
 
+set "BUILD_DIR=%TEMP%\medina-pos-build-%RANDOM%"
+:select_build_dir
+if exist "%BUILD_DIR%" (
+    set "BUILD_DIR=%TEMP%\medina-pos-build-%RANDOM%"
+    goto select_build_dir
+)
+set "CARGO_TARGET_DIR=%BUILD_DIR%"
+
+set "OUTPUT_DIR=%~dp0entrega-%RANDOM%"
+:select_output_dir
+if exist "%OUTPUT_DIR%" (
+    set "OUTPUT_DIR=%~dp0entrega-%RANDOM%"
+    goto select_output_dir
+)
+
 pushd "%~dp0.."
 call npm.cmd run tauri -- build --no-bundle --ci
 if errorlevel 1 (
@@ -31,13 +46,20 @@ if errorlevel 1 (
     exit /b 1
 )
 
-if not exist "src-tauri\target\release\medina-pos.exe" (
+if not exist "%BUILD_DIR%\release\medina-pos.exe" (
     popd
-    echo ERROR: Cargo no produjo src-tauri\target\release\medina-pos.exe.
+    echo ERROR: Cargo no produjo "%BUILD_DIR%\release\medina-pos.exe".
     exit /b 1
 )
 
-copy /Y "src-tauri\target\release\medina-pos.exe" "%~dp0MEDINA-POS.exe" >nul
+mkdir "%OUTPUT_DIR%"
+if errorlevel 1 (
+    popd
+    echo ERROR: no se pudo crear el directorio de entrega.
+    exit /b 1
+)
+
+copy "%BUILD_DIR%\release\medina-pos.exe" "%OUTPUT_DIR%\MEDINA POS.exe" >nul
 if errorlevel 1 (
     popd
     echo ERROR: no se pudo copiar el ejecutable de release.
@@ -45,7 +67,7 @@ if errorlevel 1 (
 )
 
 popd
-echo Ejecutable creado: "%~dp0MEDINA-POS.exe"
-certutil -hashfile "%~dp0MEDINA-POS.exe" SHA256
+echo Ejecutable creado: "%OUTPUT_DIR%\MEDINA POS.exe"
+certutil -hashfile "%OUTPUT_DIR%\MEDINA POS.exe" SHA256
 echo El equipo de destino requiere Microsoft Edge WebView2 Runtime.
 endlocal

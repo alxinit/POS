@@ -2,16 +2,32 @@
 
 ## Estado de esta máquina
 
-Visual Studio Community 2026 18.11 está instalado, pero falta el toolchain C++
-MSVC x64 y un Windows SDK. En esta sesión no se dispone de permisos de
-administrador; no se modificó la instalación ni se intentó eludir UAC. No se
-ejecutó nuevamente Cargo/Tauri nativo mientras este bloqueo continúa.
+Verificado el 2026-12-29:
 
-Tauri está configurado con `bundle.targets: "all"` e iconos existentes. Las
-herramientas WiX/NSIS no se encontraron en PATH ni en las ubicaciones estándar
-inspeccionadas. Tauri administra una caché de herramientas del bundler; la
-disponibilidad de red y la generación real de MSI/NSIS deberán comprobarse
-cuando se resuelva el bloqueo MSVC.
+- Visual Studio Community 2026 18.11.3 y el componente
+  `Microsoft.VisualStudio.Component.VC.Tools.x86.x64` están instalados.
+- MSVC 14.51.36231: `link.exe` y `cl.exe` disponibles desde
+  `VsDevCmd.bat -arch=x64 -host_arch=x64`.
+- Windows SDK 10.0.26100.0 y target Rust `x86_64-pc-windows-msvc` detectados.
+- `cargo check`, `cargo fmt --check` y 18 pruebas Rust pasaron.
+- Tauri generó un EXE de release y MSI x64 reales con icono y metadatos.
+- Tauri/WebView2 159.0.4402.78 inició; setup, login, producto, barcode, caja,
+  venta e inventario se probaron con una base aislada, incluso tras reiniciar.
+- La base comercial preexistente no se abrió ni modificó.
+- El MSI declara `ALLUSERS=1` y necesita elevación. La sesión no es
+  administradora y Copilot Computer Use no está disponible en modo desatendido;
+  por eso no se inició UAC ni se afirmó una instalación.
+
+Los artefactos nuevos, sin firma de código, están en
+`ejecutable\entrega-2026-12-29\`:
+
+- `MEDINA POS.exe`
+- `MEDINA POS_0.1.0_x64_en-US.msi`
+
+Los binarios que ya existían en `ejecutable\` se conservaron sin sobrescribir.
+La prueba aislada usó `com.medina-pos.validation` y creó su SQLite bajo
+`%APPDATA%`; el identificador de producción `com.alexis-marquez.medina-pos`
+se mantuvo intacto.
 
 ## Requisitos para compilar
 
@@ -59,28 +75,40 @@ Después, generar la aplicación de producción y los instaladores:
 npm run tauri -- build
 ```
 
-Para generar sólo el ejecutable de release y copiarlo a
-`ejecutable\MEDINA-POS.exe`, abrir **Developer Command Prompt for Visual
-Studio** o **x64 Native Tools Command Prompt** en la raíz del proyecto y
-ejecutar:
+Para generar sólo el ejecutable de release, abrir **Developer Command Prompt
+for Visual Studio** o **x64 Native Tools Command Prompt** en la raíz del
+proyecto y ejecutar:
 
 ```cmd
 ejecutable\compilar.cmd
 ```
 
-El script comprueba `link.exe`, `cl.exe`, `VCToolsInstallDir` y `WindowsSdkDir`
-antes de compilar con `--no-bundle`; no crea un archivo falso si falla la
-compilación. En el entorno auditado faltan MSVC y Windows SDK, por lo que el
-`.exe` aún no se ha generado. El ejecutable requiere el runtime Microsoft Edge
-WebView2 en el equipo de destino.
+El script comprueba `link.exe`, `cl.exe`, `VCToolsInstallDir` y `WindowsSdkDir`,
+usa un target temporal y crea un directorio `ejecutable\entrega-*` nuevo para
+no reemplazar archivos existentes. No crea un archivo falso si falla la
+compilación. El ejecutable requiere Microsoft Edge WebView2 Runtime en el
+equipo de destino.
 
 El build ejecuta el frontend configurado y después compila y empaqueta Tauri.
-Los destinos configurados incluyen MSI y NSIS; si la caché de
-herramientas del bundler está vacía, puede ser necesario disponer de internet
-durante la primera generación. Los resultados se esperan bajo
-`src-tauri/target/release/bundle/msi/` y
-`src-tauri/target/release/bundle/nsis/`. No se ha generado ni inspeccionado un
-instalador en esta sesión.
+Se verificó `npm run tauri -- build --bundles msi`; los bundles se generaron en
+un target temporal y se copiaron a la carpeta de entrega indicada arriba.
+NSIS no se solicitó en esta entrega.
+
+### Instalación pendiente de autorización UAC
+
+El MSI es por máquina. Para instalarlo, abre **PowerShell como administrador**
+mediante el menú de Windows y acepta la elevación UAC. Ejecuta:
+
+```powershell
+$msi = 'C:\Users\ALEXIS MARQUEZ\Downloads\Punto de venta\MEDINA-POS\ejecutable\entrega-2026-12-29\MEDINA POS_0.1.0_x64_en-US.msi'
+$process = Start-Process -FilePath "$env:SystemRoot\System32\msiexec.exe" -ArgumentList @('/i', "`"$msi`"") -Wait -PassThru
+if ($process.ExitCode -ne 0) { throw "MSI installer exited with code $($process.ExitCode)" }
+```
+
+La instalación no se inició desde esta sesión desatendida: no fue posible
+mostrar/autorizar el UAC de forma interactiva. Después de instalar, probar con
+una copia de respaldo; no operar sobre la base comercial existente sin respaldo
+verificado.
 
 ## WebView2 y distribución
 
@@ -108,17 +136,17 @@ es:
 ```
 
 Los respaldos se guardan en el subdirectorio `backups` de esa carpeta. En el
-primer inicio, SQLx aplica las migraciones al archivo persistente. La ruta
-precisa, el reinicio y la persistencia aún deben comprobarse ejecutando la
-aplicación Tauri nativa.
+primer inicio, SQLx aplica las migraciones al archivo persistente. La ruta y
+persistencia tras reinicio se comprobaron con el identificador aislado; la base
+de producción existente se dejó intacta.
 
 La migración actual llega a `0013_partial_sale_returns.sql`. Antes de actualizar
 una instalación que contenga datos comerciales, crear y verificar un respaldo.
 La migración marca las reversiones completas existentes como devueltas y
 preserva sus cantidades en el nuevo ledger; la devolución parcial posterior
 conserva usuario autorizador, motivo, pagos, inventario y movimientos de caja.
-El escenario de SQLite con Node se prueba, pero la migración mediante el arranque
-real de SQLx/Tauri debe validarse cuando MSVC esté instalado.
+Node verifica SQLite y las pruebas Rust/Tauri ya compilan en esta máquina; las
+devoluciones requieren todavía una prueba dedicada de extremo a extremo.
 
 ## Actualizar o reinstalar
 
