@@ -67,7 +67,7 @@ base aislados. La instalación del MSI por máquina requiere autorización UAC.
 | Compilación Rust/Windows | VERIFICADA | VS Community 2026 18.11.3, MSVC 14.51.36231, Windows SDK 10.0.26100.0 y target `x86_64-pc-windows-msvc`; `cargo check`, `cargo test` (19 pruebas) y `cargo fmt --check` pasan. |
 | Tauri y WebView2 | VERIFICADOS EN EJECUCIÓN AISLADA | Se compiló el EXE de release, se ejecutó en WebView2 159.0.4402.78 y se validó IPC/SQLite del flujo principal. |
 | EXE e instalador MSI | GENERADOS, MSI PENDIENTE DE INSTALACIÓN | `ejecutable\\entrega-3246\\POS.exe` y `POS_0.1.0_x64_en-US.msi`; ProductName y Manufacturer del MSI son POS. Sin firma de código; `ALLUSERS=1` requiere UAC. Los artefactos previos se conservaron. |
-| Git | LOCAL, LISTO PARA PUBLICAR | Se conserva el commit de respaldo inicial y se añadieron los cambios Beta v1.0; `origin` aún no se ha configurado. |
+| Git | PUBLICADO | Repositorio `https://github.com/alxinit/POS`, rama `main`; incluye el commit `Beta v1.0` y el worktree está sincronizado. |
 
 ## Arquitectura presente
 
