@@ -32,7 +32,7 @@ interface CurrencyState {
 
 export const useCurrencyStore = create<CurrencyState>((set) => ({
   currencyCode: "MXN",
-  businessName: "MEDINA POS",
+  businessName: "POS",
   business: {
     taxId: null,
     phone: null,

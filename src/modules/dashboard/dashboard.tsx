@@ -54,7 +54,7 @@ function csvCell(value: string | number): string {
 
 function exportDashboard(summary: DashboardSummary) {
   const rows: Array<Array<string | number>> = [
-    ["MEDINA POS - Resumen del dashboard"],
+    ["POS - Resumen del dashboard"],
     ["Ventas de hoy", formatCurrency(summary.salesTodayCents / 100)],
     ["Ventas de ayer", formatCurrency(summary.salesYesterdayCents / 100)],
     ["Transacciones de hoy", summary.transactionsToday],

@@ -8,9 +8,9 @@
 - [x] `cargo check`, `cargo test` (19/19), `cargo fmt --check`,
   `npm test` (25/25), `npm run test:db` (23/23) y `npm run build` pasaron.
 - [x] Tauri generó un EXE de release y MSI real en
-  `ejecutable\entrega-2026-12-29`.
-- [x] `ejecutable\compilar.cmd` generó un EXE de release real en un directorio
-  `entrega-*` nuevo sin reemplazar los artefactos existentes.
+  `ejecutable\entrega-3246`, con el nombre de producto POS.
+- [x] `ejecutable\compilar.cmd` generó `POS.exe` real en un directorio nuevo
+  sin reemplazar los artefactos existentes.
 - [x] Prueba Tauri aislada: setup, login, producto, stock inicial, caja, barcode,
   cobro, historial e inventario; login/venta/stock sobrevivieron al reinicio.
 - [ ] Instalar el MSI por máquina y verificar inicio instalado. El paquete

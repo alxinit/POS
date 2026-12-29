@@ -217,7 +217,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
       return;
     }
     if (!desktopAvailable) {
-      setError("Abre MEDINA POS como aplicación de escritorio para guardar esta configuración en SQLite.");
+      setError("Abre POS como aplicación de escritorio para guardar esta configuración en SQLite.");
       return;
     }
 
@@ -251,7 +251,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
             <Store className="h-6 w-6 text-medina-700" />
           </div>
           <div>
-            <p className="font-semibold text-medina-700">MEDINA POS</p>
+            <p className="font-semibold text-medina-700">POS</p>
             <p className="text-xs text-surface-500">Configuración inicial</p>
           </div>
         </div>
@@ -280,7 +280,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
               <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-medina-100">
                 <Store className="h-8 w-8 text-medina-700" />
               </div>
-              <h1 className="text-3xl font-bold tracking-tight text-surface-900">Bienvenido a MEDINA POS</h1>
+              <h1 className="text-3xl font-bold tracking-tight text-surface-900">Bienvenido a POS</h1>
               <p className="mx-auto mt-3 max-w-xl text-surface-600">
                 Configura tu negocio, impuestos, inventario y tickets. Al final crearás la cuenta segura del administrador.
               </p>
@@ -347,7 +347,7 @@ export function SetupWizard({ onComplete }: SetupWizardProps) {
                 <input type="checkbox" checked={form.tax.pricesIncludeTax} onChange={(event) => setForm((current) => ({ ...current, tax: { ...current.tax, pricesIncludeTax: event.target.checked } }))} className="mt-1 accent-medina-600" />
                 <span className="text-sm"><strong>Los precios registrados incluyen impuestos</strong><span className="block text-surface-500">Desactívalo para agregar el impuesto al precio base.</span></span>
               </label>
-              <p className="text-xs text-surface-500">MEDINA POS no genera CFDI ni facturas fiscales electrónicas certificadas.</p>
+              <p className="text-xs text-surface-500">POS no genera CFDI ni facturas fiscales electrónicas certificadas.</p>
             </div>
           )}
 

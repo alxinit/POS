@@ -2,7 +2,7 @@
 name = "medina-pos"
 version = "0.1.0"
 description = "Sistema local de punto de venta para Windows"
-authors = ["MEDINA POS"]
+authors = ["POS"]
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

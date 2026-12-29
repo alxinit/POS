@@ -128,7 +128,7 @@ function StartupGate() {
   }, []);
 
   if (startupState === "checking") {
-    return <div className="flex min-h-screen items-center justify-center text-surface-500">Cargando MEDINA POS...</div>;
+    return <div className="flex min-h-screen items-center justify-center text-surface-500">Cargando POS...</div>;
   }
   if (startupState === "error") {
     return (

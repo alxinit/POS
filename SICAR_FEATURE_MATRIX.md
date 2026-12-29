@@ -8,7 +8,7 @@ La referencia se construyó a partir de las capacidades públicas anunciadas en
 https://www.sicarx.com/ y no implica acceso a código, marcas, imágenes ni
 recursos propietarios. La clasificación siguiente distingue:
 
-- **Base implementada**: existe código, persistencia o interfaz en MEDINA POS.
+- **Base implementada**: existe código, persistencia o interfaz en POS.
 - **Verificado en Node/SQLite**: sólo pasó una prueba del esquema o SQL local.
 - **Pendiente de nativo**: la interfaz/backend están escritos pero no se
   ejecutaron en Tauri/Windows/MSVC.
@@ -16,7 +16,7 @@ recursos propietarios. La clasificación siguiente distingue:
 
 ## Matriz
 
-| Funcionalidad de referencia | Módulo MEDINA POS | Estado actual | Trabajo necesario | Dependencias | Pruebas necesarias | Prioridad |
+| Funcionalidad de referencia | Módulo POS | Estado actual | Trabajo necesario | Dependencias | Pruebas necesarias | Prioridad |
 |---|---|---|---|---|---|---|
 | Inicio de sesión seguro | Auth/usuarios | Login nativo verificado en base aislada; bloqueo validado en Rust | Probar límites de intentos y expiración en interfaz/IPC, además del login tras reinicio | Tauri, SQLx, Argon2 | Rust unitarias, intentos fallidos, reinicio de sesión | P0 |
 | Roles y permisos | Usuarios/RBAC | Base implementada; pendiente nativo | Añadir permisos granulares más allá de administrador/cajero | Matriz RBAC actual | Invocaciones directas por rol y usuario | P0 |

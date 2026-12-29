@@ -54,7 +54,7 @@ export function Sidebar() {
     >
       <div className="flex h-16 items-center justify-between px-4 border-b border-surface-200">
         {!collapsed && (
-          <h1 className="text-xl font-bold text-medina-700 tracking-tight">MEDINA POS</h1>
+          <h1 className="text-xl font-bold text-medina-700 tracking-tight">POS</h1>
         )}
         <button
           onClick={() => setCollapsed(!collapsed)}
@@ -84,7 +84,7 @@ export function Sidebar() {
       <div className="p-3 border-t border-surface-200">
         {!collapsed && (
           <div className="rounded-xl bg-medina-50 p-3 text-xs text-medina-700">
-            <p className="font-medium">MEDINA POS v0.1.0</p>
+            <p className="font-medium">POS v0.1.0</p>
             <p className="mt-1 opacity-70">Sistema profesional de punto de venta</p>
           </div>
         )}

@@ -43,7 +43,7 @@ function csvCell(value: string | number): string {
 
 function exportReport(report: SalesReport) {
   const rows: Array<Array<string | number>> = [
-    ["MEDINA POS - Reporte de ventas"],
+    ["POS - Reporte de ventas"],
     ["Periodo (días)", report.rangeDays],
     ["Ventas totales", formatCurrency(report.salesTotalCents / 100)],
     ["Transacciones", report.transactions],

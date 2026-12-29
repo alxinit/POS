@@ -59,7 +59,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-copy "%BUILD_DIR%\release\medina-pos.exe" "%OUTPUT_DIR%\MEDINA POS.exe" >nul
+copy "%BUILD_DIR%\release\medina-pos.exe" "%OUTPUT_DIR%\POS.exe" >nul
 if errorlevel 1 (
     popd
     echo ERROR: no se pudo copiar el ejecutable de release.
@@ -67,7 +67,7 @@ if errorlevel 1 (
 )
 
 popd
-echo Ejecutable creado: "%OUTPUT_DIR%\MEDINA POS.exe"
-certutil -hashfile "%OUTPUT_DIR%\MEDINA POS.exe" SHA256
+echo Ejecutable creado: "%OUTPUT_DIR%\POS.exe"
+certutil -hashfile "%OUTPUT_DIR%\POS.exe" SHA256
 echo El equipo de destino requiere Microsoft Edge WebView2 Runtime.
 endlocal

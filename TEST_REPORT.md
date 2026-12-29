@@ -10,14 +10,15 @@
 | `cargo fmt --manifest-path src-tauri/Cargo.toml --check` | PASÓ | Rust formateado en Windows MSVC. |
 | `cargo check --manifest-path src-tauri/Cargo.toml` | PASÓ | Compilación Rust completa con MSVC 14.51.36231 y SDK 10.0.26100.0. |
 | `cargo test --manifest-path src-tauri/Cargo.toml` | PASÓ | 19/19 pruebas Rust; también compilaron los binarios de prueba Windows. |
-| `npm.cmd run tauri -- build --bundles msi` | PASÓ | Generó `MEDINA POS.exe` y MSI x64 sin firma de código. |
-| `ejecutable\compilar.cmd` | PASÓ | Compiló un EXE de release real en un directorio `entrega-*` nuevo, sin reemplazar los binarios previos. |
+| `npm.cmd run tauri -- build --bundles msi` | PASÓ | Generó el instalador `POS_0.1.0_x64_en-US.msi` con `ProductName=POS`, sin firma de código. |
+| `ejecutable\compilar.cmd` | PASÓ | Compiló `ejecutable\entrega-3246\POS.exe`; los artefactos previos no se reemplazaron. |
 | Arranque Tauri/WebView2 | PASÓ EN BASE AISLADA | WebView2 159.0.4402.78 cargó la app de release con IPC operativo. |
 | Flujo UI real | PASÓ EN BASE AISLADA | Se guardó configuración, inició sesión, creó producto/stock, abrió caja, agregó producto leyendo barcode y completó una venta en efectivo; inventario e historial mostraron los cambios. |
 | Persistencia tras reinicio | PASÓ EN BASE AISLADA | Tras cerrar y volver a abrir, el login volvió a funcionar y se mantuvieron folio, pago, movimientos y stock 19. SQLite se inspeccionó en modo solo lectura. |
 | Devolución parcial con SQLx | PASÓ EN SQLITE AISLADO | La prueba nativa Rust crea una venta, reembolsa parcialmente en efectivo, verifica stock y caja, reintenta idempotentemente y confirma rollback si el turno está cerrado. La interfaz Tauri de devolución sigue pendiente. |
 | Base comercial preexistente | SIN CAMBIOS | Se usó el identificador `com.medina-pos.validation`; no se abrió ni modificó `%APPDATA%\\com.alexis-marquez.medina-pos`. |
 | Instalación MSI | PENDIENTE DE UAC | `ALLUSERS=1`; la sesión no es administradora y no se inició una elevación sin autorización interactiva. |
+| Identidad visible de POS | PASÓ | La ventana, instalador, login, menú, título web y exportaciones se etiquetan como POS; se conservó el identificador interno para preservar datos existentes. |
 | Inspección de módulos/migraciones | PASÓ | Se identificaron 13 migraciones, módulos UI, comandos, servicios y repositorios. |
 | Investigación pública SICAR X | PASÓ | Se construyó una matriz basada sólo en contenido público, sin código o recursos propietarios. |
 
@@ -53,7 +54,7 @@ Fecha: 2026-12-26
 | `npm.cmd run build` | PASÓ | `tsc` y Vite verifican los formularios de configuración, moneda global y ticket integrado. Chunk principal 453.27 kB; módulo de configuración 12.67 kB. |
 | `npm.cmd run test:db` | PASÓ | 14/14. Incluye guardado de perfil, moneda, tasa estándar, inventario y papel; un ancho inválido provoca error y rollback del cambio previo. |
 | `cargo fmt --manifest-path src-tauri/Cargo.toml --check` | PASÓ | Rust parsea y formatea, incluidas las pruebas de validación de configuración. |
-| `cargo check --manifest-path src-tauri/Cargo.toml` | BLOQUEADA | Continúa fallando antes de compilar MEDINA POS porque no se encuentra `link.exe` MSVC. |
+| `cargo check --manifest-path src-tauri/Cargo.toml` | BLOQUEADA | Continúa fallando antes de compilar POS porque no se encuentra `link.exe` MSVC. |
 | Ajustes de moneda/ticket en Tauri | NO EJECUTADA | La consulta backend devuelve nombre, moneda y preferencias para POS; la ejecución de comandos SQLx requiere el linker nativo. Impresoras/logotipo requieren comprobación física/de integración adicional. |
 
 ## Continuación: respaldos y restauración
@@ -98,7 +99,7 @@ Fecha: 2026-12-26
 | Inspección de Visual Studio | BLOQUEADA | `vswhere` detecta Visual Studio Community 2026 18.11, pero `Microsoft.VisualStudio.Component.VC.Tools.x86.x64` no está instalado; faltan `VC\Tools\MSVC`, `vcvars64.bat` y `link.exe`. |
 | Inspección de Windows SDK | BLOQUEADA | No existen `Windows Kits\10\Include`, `Lib` ni `bin`, y no hay raíz de SDK registrada. Se requiere un componente SDK como `Microsoft.VisualStudio.Component.Windows11SDK.26100`. |
 | Privilegios de instalación | NO DISPONIBLES | La sesión no pertenece al grupo Administradores. No se modificó el instalador ni se intentó eludir UAC. |
-| `cargo check` | BLOQUEADA | Reintentado; falla compilando scripts de dependencias por ausencia de `link.exe`, antes de compilar el crate de MEDINA POS. |
+| `cargo check` | BLOQUEADA | Reintentado; falla compilando scripts de dependencias por ausencia de `link.exe`, antes de compilar el crate de POS. |
 | `cargo test --offline` | BLOQUEADA | Falla por el mismo linker al compilar scripts de dependencias; las pruebas unitarias Rust no se ejecutaron. |
 | `npm.cmd run tauri -- dev` | BLOQUEADA | Vite inició en localhost; Cargo falló por `link.exe` mientras compilaba dependencias y no llegó a abrir la aplicación. |
 | `npm.cmd run tauri -- build` | BLOQUEADA | `tsc` y Vite compilan; la etapa Cargo falla por el mismo `link.exe`. No se generó instalador. |
@@ -129,7 +130,7 @@ Fecha: 2026-12-26
 | Matriz de permisos admin/cajero en Rust | AMPLIADA, NO EJECUTADA | El test en `services/auth.rs` ahora cubre todos los permisos sembrados, incluidos dashboard, inventario, proveedores y lectura propia/total de ventas. Ejecutarlo requiere `link.exe`, que falta. |
 | Recursos de icono de Windows | PASÓ INSPECCIÓN DE ARCHIVOS | Los PNG configurados se decodifican a 32×32, 128×128 y 256×256; `icon.ico` se decodifica a 256×256 y `icon.icns` tiene firma `icns`. No reemplaza la inspección de iconos dentro de un instalador generado. |
 | Herramientas de empaquetado | NO ENCONTRADAS EN UBICACIONES INSPECCIONADAS | No se encontraron `candle.exe`, `light.exe`, `makensis.exe` ni `wix.exe` en PATH/ubicaciones estándar. El esquema Tauri documenta caché de WiX/NSIS administrada por el bundler; la generación de MSI/NSIS sigue sin probarse. |
-| Tauri/WebView2 nativo, CSP e IPC | NO EJECUTADO | Continúa bloqueado antes de compilar MEDINA POS por la ausencia de MSVC `link.exe`; no se repitió la compilación nativa. |
+| Tauri/WebView2 nativo, CSP e IPC | NO EJECUTADO | Continúa bloqueado antes de compilar POS por la ausencia de MSVC `link.exe`; no se repitió la compilación nativa. |
 | Instalación, actualización y migración de SQLite | DOCUMENTADO, NO EJECUTADO | Se agregó una guía con los prerrequisitos exactos, comandos autorizados tras instalar MSVC, ruta persistente, backups y actualización conservando el identificador de la aplicación. |
 
 ## Continuación: pagos divididos

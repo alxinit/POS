@@ -9,7 +9,7 @@ Verificado el 2026-12-29:
 - MSVC 14.51.36231: `link.exe` y `cl.exe` disponibles desde
   `VsDevCmd.bat -arch=x64 -host_arch=x64`.
 - Windows SDK 10.0.26100.0 y target Rust `x86_64-pc-windows-msvc` detectados.
-- `cargo check`, `cargo fmt --check` y 18 pruebas Rust pasaron.
+- `cargo check`, `cargo fmt --check` y 19 pruebas Rust pasaron.
 - Tauri generó un EXE de release y MSI x64 reales con icono y metadatos.
 - Tauri/WebView2 159.0.4402.78 inició; setup, login, producto, barcode, caja,
   venta e inventario se probaron con una base aislada, incluso tras reiniciar.
@@ -18,11 +18,18 @@ Verificado el 2026-12-29:
   administradora y Copilot Computer Use no está disponible en modo desatendido;
   por eso no se inició UAC ni se afirmó una instalación.
 
-Los artefactos nuevos, sin firma de código, están en
-`ejecutable\entrega-2026-12-29\`:
+Los artefactos del build POS actual, sin firma de código, están en
+`ejecutable\entrega-3246\`:
 
-- `MEDINA POS.exe`
-- `MEDINA POS_0.1.0_x64_en-US.msi`
+- `POS.exe`
+- `POS_0.1.0_x64_en-US.msi`
+
+La configuración actual etiqueta la aplicación como POS. El identificador
+interno `com.alexis-marquez.medina-pos` se conserva para no cambiar la ubicación
+de datos de instalaciones existentes.
+
+Los artefactos de la entrega anterior permanecen en
+`ejecutable\entrega-2026-12-29\` y no fueron sobrescritos.
 
 Los binarios que ya existían en `ejecutable\` se conservaron sin sobrescribir.
 La prueba aislada usó `com.medina-pos.validation` y creó su SQLite bajo
@@ -100,7 +107,7 @@ El MSI es por máquina. Para instalarlo, abre **PowerShell como administrador**
 mediante el menú de Windows y acepta la elevación UAC. Ejecuta:
 
 ```powershell
-$msi = 'C:\Users\ALEXIS MARQUEZ\Downloads\Punto de venta\MEDINA-POS\ejecutable\entrega-2026-12-29\MEDINA POS_0.1.0_x64_en-US.msi'
+$msi = (Resolve-Path '.\ejecutable\entrega-3246\POS_0.1.0_x64_en-US.msi').Path
 $process = Start-Process -FilePath "$env:SystemRoot\System32\msiexec.exe" -ArgumentList @('/i', "`"$msi`"") -Wait -PassThru
 if ($process.ExitCode -ne 0) { throw "MSI installer exited with code $($process.ExitCode)" }
 ```
@@ -150,7 +157,7 @@ devoluciones requieren todavía una prueba dedicada de extremo a extremo.
 
 ## Actualizar o reinstalar
 
-1. Crear un respaldo desde MEDINA POS y verificar que aparece en la lista.
+1. Crear un respaldo desde POS y verificar que aparece en la lista.
 2. Instalar la nueva versión MSI o NSIS con el mismo identificador de
    aplicación. No borrar manualmente `%APPDATA%\com.alexis-marquez.medina-pos`.
 3. Iniciar la aplicación; SQLx aplica las migraciones pendientes al archivo

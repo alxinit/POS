@@ -164,7 +164,7 @@ function BackupsSection() {
     if (!sessionToken) return;
     const confirmed = window.confirm(
       `Se reemplazarán los datos activos con el respaldo ${backup.fileName}. ` +
-      "Se conservará una copia automática del estado actual. MEDINA POS se cerrará; " +
+      "Se conservará una copia automática del estado actual. POS se cerrará; " +
       "vuelve a abrir la aplicación para completar la restauración. ¿Continuar?",
     );
     if (!confirmed) return;
@@ -182,7 +182,7 @@ function BackupsSection() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><HardDrive className="h-5 w-5 text-medina-600" />Respaldos locales</CardTitle>
-        <CardDescription>Los respaldos se guardan dentro de los datos locales de MEDINA POS y se verifican antes de poder restaurarlos.</CardDescription>
+        <CardDescription>Los respaldos se guardan dentro de los datos locales de POS y se verifican antes de poder restaurarlos.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <Button type="button" variant="outline" onClick={handleCreate} disabled={creating || loading || restoringFile !== null} className="gap-2">

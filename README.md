@@ -1,4 +1,4 @@
-# MEDINA POS
+# POS
 
 Aplicación de punto de venta de escritorio para Windows, construida con Tauri 2,
 React, TypeScript y SQLite local.
@@ -98,7 +98,7 @@ SQLite guarda importes como enteros en centavos y cantidades como valores
 numéricos. Catálogo, clientes, inventario, caja y ventas usan transacciones; antes de operar en un
 negocio, las operaciones Rust deben compilarse y verificarse en Windows con
 MSVC disponible. La base de datos se crea dentro del directorio de datos de
-MEDINA POS del usuario, no en la carpeta de compilación.
+POS del usuario, no en la carpeta de compilación.
 
 ## Requisitos de desarrollo
 

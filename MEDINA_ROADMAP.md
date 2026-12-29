@@ -1,4 +1,4 @@
-# Roadmap de MEDINA POS
+# Roadmap de POS
 
 Fecha base: 2026-12-29
 

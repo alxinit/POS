@@ -206,7 +206,7 @@ fn backup_directory(app: &AppHandle) -> Result<PathBuf, String> {
 fn app_data_directory(app: &AppHandle) -> Result<PathBuf, String> {
     app.path()
         .app_data_dir()
-        .map_err(|_| "No se pudo resolver la carpeta de datos de MEDINA POS.".to_owned())
+        .map_err(|_| "No se pudo resolver la carpeta de datos de POS.".to_owned())
 }
 
 fn is_backup_file_name(file_name: &str) -> bool {

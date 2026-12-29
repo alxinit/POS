@@ -1,4 +1,4 @@
-# Arquitectura actual y objetivo de MEDINA POS
+# Arquitectura actual y objetivo de POS
 
 ## Arquitectura presente
 

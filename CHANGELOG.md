@@ -60,7 +60,7 @@
 - Configurado el alias `@` en Vite; el servidor de desarrollo no resolvía los
   imports de la aplicación.
 - Adaptadas las directivas CSS a Tailwind CSS 3, que es la versión instalada.
-- Sustituido el título de plantilla por MEDINA POS y declarado el documento en
+- Sustituido el título de plantilla por POS y declarado el documento en
   español.
 - Documentado que dashboard, catálogo y cobro aún usan datos simulados y no
   representan operaciones persistidas.
@@ -168,7 +168,7 @@
   bloqueado por la falta de `link.exe`.
 - Implementados respaldos locales SQLite con `VACUUM INTO`, validación de
   integridad/relaciones, permiso de administrador y auditoría.
-- La restauración valida y prepara una copia, cierra MEDINA POS y la aplica en
+- La restauración valida y prepara una copia, cierra POS y la aplica en
   el siguiente arranque; antes guarda un snapshot de seguridad del estado
   activo. Se verificaron snapshots SQLite con Node; el build frontend y las
   15 pruebas DB pasan, pero el ciclo nativo requiere MSVC.
@@ -192,7 +192,7 @@
 - Diagnóstico nativo actualizado: Visual Studio Community 2026 está presente,
   pero faltan los componentes MSVC x64 y Windows SDK; la sesión no es
   administradora. `cargo check`, `cargo test`, `tauri dev` y `tauri build` se
-  reintentaron; Cargo se detiene antes del código MEDINA POS por `link.exe`
+  reintentaron; Cargo se detiene antes del código POS por `link.exe`
   ausente. No se generó instalador ni se modificó Visual Studio.
 - Añadida la migración 0010 para logotipos de tickets. El asistente y
   configuración permiten cargar/quitar imágenes PNG/JPEG/WebP locales (máximo

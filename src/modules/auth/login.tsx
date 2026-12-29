@@ -41,7 +41,7 @@ export function Login() {
     try {
       const success = await login(data.email, data.password);
       if (success) {
-        toast.success("Bienvenido a MEDINA POS");
+        toast.success("Bienvenido a POS");
       } else {
         toast.error("Credenciales inválidas");
       }
@@ -59,7 +59,7 @@ export function Login() {
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-medina-100">
             <Lock className="h-8 w-8 text-medina-600" />
           </div>
-          <CardTitle className="text-2xl">MEDINA POS</CardTitle>
+          <CardTitle className="text-2xl">POS</CardTitle>
           <CardDescription>Inicia sesión para acceder al sistema</CardDescription>
         </CardHeader>
         <CardContent>

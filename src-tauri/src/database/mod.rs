@@ -58,7 +58,7 @@ pub async fn validate_sqlite_file(database_path: &Path) -> Result<(), String> {
     .await
     .map_err(|_| "No se pudo verificar el esquema del archivo SQLite.".to_owned())?;
     if required_tables != 6 {
-        return Err("El archivo no contiene el esquema completo de MEDINA POS.".to_owned());
+        return Err("El archivo no contiene el esquema completo de POS.".to_owned());
     }
     let failed_migrations: i64 =
         sqlx::query_scalar("SELECT count(*) FROM _sqlx_migrations WHERE success = 0")
