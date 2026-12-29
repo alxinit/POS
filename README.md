@@ -49,8 +49,8 @@ React, TypeScript y SQLite local.
   desde SQLite y permite exportar un resumen CSV. Reportes agrega ventas por
   periodo, pagos, productos y exportación CSV; la ganancia sólo se informa si
   las ventas del periodo tienen costos históricos persistidos.
-- El EXE de release y MSI se generaron en
-  `ejecutable/entrega-2026-12-29`. El MSI es por máquina y su instalación aún
+- El EXE `POS.exe` y el MSI `POS_0.1.0_x64_en-US.msi` se generaron en
+  `ejecutable/entrega-3246`. El MSI es por máquina y su instalación aún
   requiere autorización UAC; los artefactos preexistentes no se sobrescribieron.
 - La prueba nativa de smoke test usó un identificador y SQLite aislados, y
   verificó que venta y existencias persisten después de reiniciar. No se tocó
@@ -95,10 +95,10 @@ React, TypeScript y SQLite local.
 - `src-tauri/migrations/`: cambios versionados del esquema.
 
 SQLite guarda importes como enteros en centavos y cantidades como valores
-numéricos. Catálogo, clientes, inventario, caja y ventas usan transacciones; antes de operar en un
-negocio, las operaciones Rust deben compilarse y verificarse en Windows con
-MSVC disponible. La base de datos se crea dentro del directorio de datos de
-POS del usuario, no en la carpeta de compilación.
+numéricos. Catálogo, clientes, inventario, caja y ventas usan transacciones.
+Rust y Tauri compilan con MSVC/Windows SDK; la cobertura de integración
+pendiente está listada en [TODO.md](./TODO.md). La base se crea dentro del
+directorio de datos de POS del usuario, no en la carpeta de compilación.
 
 ## Requisitos de desarrollo
 
