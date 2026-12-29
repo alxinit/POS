@@ -1773,4 +1773,227 @@ mod tests {
         };
         assert!(validate_partial_return("sale-1", &request).is_err());
     }
+
+    #[test]
+    fn partial_return_updates_sale_inventory_and_cash_atomically() {
+        tauri::async_runtime::block_on(async {
+            use crate::{
+                database::MIGRATOR,
+                models::{
+                    cash::OpenCashSessionRequest,
+                    sales::{PaymentRequest, ReturnSaleLineRequest, SaleLineRequest},
+                },
+                services::{auth, cash},
+            };
+            use argon2::{
+                Argon2,
+                password_hash::{PasswordHasher, SaltString, rand_core::OsRng},
+            };
+            use sqlx::{
+                SqlitePool,
+                sqlite::{SqliteConnectOptions, SqlitePoolOptions},
+            };
+
+            let pool: SqlitePool = SqlitePoolOptions::new()
+                .max_connections(1)
+                .connect_with(
+                    SqliteConnectOptions::new()
+                        .filename(":memory:")
+                        .foreign_keys(true),
+                )
+                .await
+                .expect("in-memory database should open");
+            MIGRATOR
+                .run(&pool)
+                .await
+                .expect("migrations should succeed");
+
+            let salt = SaltString::generate(&mut OsRng);
+            let password_hash = Argon2::default()
+                .hash_password(b"StrongPasswordForTesting", &salt)
+                .expect("password should be hashed")
+                .to_string();
+            sqlx::query(
+                "INSERT INTO users (id, role_id, username, password_hash, display_name) \
+                 VALUES ('return-admin', 'role-admin', 'return-admin', ?, 'Return Admin')",
+            )
+            .bind(password_hash)
+            .execute(&pool)
+            .await
+            .expect("test administrator should be created");
+            let sessions = AuthSessionStore::default();
+            let admin = auth::login(&pool, &sessions, "return-admin", "StrongPasswordForTesting")
+                .await
+                .expect("test administrator should log in");
+
+            sqlx::query(
+                "INSERT INTO inventory_settings \
+                 (id, tracking_enabled, default_unit, low_stock_alerts_enabled, allow_negative_stock, barcode_format) \
+                 VALUES ('default', 1, 'pieza', 1, 0, 'CODE128')",
+            )
+            .execute(&pool)
+            .await
+            .expect("inventory settings should be created");
+            sqlx::query(
+                "INSERT INTO tax_settings \
+                 (id, country_code, currency_code, taxes_enabled, prices_include_tax, default_tax_rate_basis_points) \
+                 VALUES ('default', 'MX', 'MXN', 0, 0, 0)",
+            )
+            .execute(&pool)
+            .await
+            .expect("tax settings should be created");
+            sqlx::query(
+                "INSERT INTO cash_registers (id, name) VALUES ('return-register', 'Returns')",
+            )
+            .execute(&pool)
+            .await
+            .expect("test register should be created");
+            let cash_session = cash::open_session(
+                &pool,
+                &sessions,
+                &admin.session_token,
+                OpenCashSessionRequest {
+                    register_id: "return-register".to_owned(),
+                    opening_balance_cents: 5_000,
+                    idempotency_key: "return-cash-session-0001".to_owned(),
+                },
+            )
+            .await
+            .expect("cash session should open");
+
+            sqlx::query(
+                "INSERT INTO products (id, sku, name, cost_cents, price_cents, tax_rate_basis_points) \
+                 VALUES ('return-product', 'RETURN-1', 'Return product', 400, 1_000, 0)",
+            )
+            .execute(&pool)
+            .await
+            .expect("test product should be created");
+            sqlx::query(
+                "INSERT INTO inventory (product_id, quantity) VALUES ('return-product', 2)",
+            )
+            .execute(&pool)
+            .await
+            .expect("test stock should be created");
+
+            let sale = create_sale(
+                &pool,
+                &sessions,
+                &admin.session_token,
+                CreateSaleRequest {
+                    idempotency_key: "return-sale-idempotency-0001".to_owned(),
+                    items: vec![SaleLineRequest {
+                        product_id: "return-product".to_owned(),
+                        quantity: 2.0,
+                        discount_cents: 0,
+                    }],
+                    sale_discount_cents: 0,
+                    payments: vec![PaymentRequest {
+                        method: "cash".to_owned(),
+                        amount_cents: 2_000,
+                        cash_received_cents: Some(2_000),
+                        reference: None,
+                    }],
+                    customer_id: None,
+                    customer_name: None,
+                },
+            )
+            .await
+            .expect("sale should be created");
+            let return_request = || ReturnSaleRequest {
+                idempotency_key: "partial-return-idempotency-0001".to_owned(),
+                reason: "Producto sin abrir".to_owned(),
+                items: vec![ReturnSaleLineRequest {
+                    sale_item_id: sale.items[0].id.clone(),
+                    quantity: 1.0,
+                }],
+            };
+
+            let returned = return_sale(
+                &pool,
+                &sessions,
+                &admin.session_token,
+                &sale.id,
+                return_request(),
+            )
+            .await
+            .expect("partial return should succeed");
+            assert_eq!(returned.return_status, "partial");
+            assert_eq!(returned.items[0].returned_quantity, 1.0);
+            assert_eq!(returned.returns[0].amount_cents, 1_000);
+            assert_eq!(returned.returns[0].payments[0].method, "cash");
+            assert_eq!(returned.returns[0].payments[0].amount_cents, 1_000);
+
+            let repeated = return_sale(
+                &pool,
+                &sessions,
+                &admin.session_token,
+                &sale.id,
+                return_request(),
+            )
+            .await
+            .expect("identical retry should return the existing sale");
+            assert_eq!(repeated.returns.len(), 1);
+            let inventory: f64 = sqlx::query_scalar(
+                "SELECT quantity FROM inventory WHERE product_id = 'return-product'",
+            )
+            .fetch_one(&pool)
+            .await
+            .expect("returned stock should be queryable");
+            assert_eq!(inventory, 1.0);
+            let cash_out: i64 = sqlx::query_scalar(
+                "SELECT COALESCE(SUM(amount_cents), 0) FROM cash_movements \
+                 WHERE cash_session_id = ? AND movement_type = 'cash_out'",
+            )
+            .bind(&cash_session.id)
+            .fetch_one(&pool)
+            .await
+            .expect("cash refund should be queryable");
+            assert_eq!(cash_out, 1_000);
+
+            sqlx::query(
+                "UPDATE cash_sessions SET status = 'closed', expected_balance_cents = 6_000, \
+                 counted_balance_cents = 6_000, difference_cents = 0, closed_at = CURRENT_TIMESTAMP \
+                 WHERE id = ?",
+            )
+            .bind(&cash_session.id)
+            .execute(&pool)
+            .await
+            .expect("cash session should close");
+            let rejected = return_sale(
+                &pool,
+                &sessions,
+                &admin.session_token,
+                &sale.id,
+                ReturnSaleRequest {
+                    idempotency_key: "partial-return-idempotency-0002".to_owned(),
+                    reason: "Segundo artículo".to_owned(),
+                    items: vec![ReturnSaleLineRequest {
+                        sale_item_id: sale.items[0].id.clone(),
+                        quantity: 1.0,
+                    }],
+                },
+            )
+            .await;
+            assert!(matches!(
+                rejected,
+                Err(ref message) if message == "Abre un turno en la caja original antes de devolver efectivo."
+            ));
+            let return_count: i64 =
+                sqlx::query_scalar("SELECT COUNT(*) FROM sale_partial_returns WHERE sale_id = ?")
+                    .bind(&sale.id)
+                    .fetch_one(&pool)
+                    .await
+                    .expect("return count should be queryable");
+            assert_eq!(return_count, 1);
+            let inventory: f64 = sqlx::query_scalar(
+                "SELECT quantity FROM inventory WHERE product_id = 'return-product'",
+            )
+            .fetch_one(&pool)
+            .await
+            .expect("inventory should be queryable after a rejected return");
+            assert_eq!(inventory, 1.0);
+
+            pool.close().await;
+        });
+    }
 }

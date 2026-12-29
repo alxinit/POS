@@ -9,11 +9,13 @@
 | `npm.cmd run test:db` | PASÓ | 23/23 pruebas de esquema, persistencia y restricciones SQLite. |
 | `cargo fmt --manifest-path src-tauri/Cargo.toml --check` | PASÓ | Rust formateado en Windows MSVC. |
 | `cargo check --manifest-path src-tauri/Cargo.toml` | PASÓ | Compilación Rust completa con MSVC 14.51.36231 y SDK 10.0.26100.0. |
-| `cargo test --manifest-path src-tauri/Cargo.toml` | PASÓ | 18/18 pruebas Rust; también compilaron los binarios de prueba Windows. |
+| `cargo test --manifest-path src-tauri/Cargo.toml` | PASÓ | 19/19 pruebas Rust; también compilaron los binarios de prueba Windows. |
 | `npm.cmd run tauri -- build --bundles msi` | PASÓ | Generó `MEDINA POS.exe` y MSI x64 sin firma de código. |
+| `ejecutable\compilar.cmd` | PASÓ | Compiló un EXE de release real en un directorio `entrega-*` nuevo, sin reemplazar los binarios previos. |
 | Arranque Tauri/WebView2 | PASÓ EN BASE AISLADA | WebView2 159.0.4402.78 cargó la app de release con IPC operativo. |
 | Flujo UI real | PASÓ EN BASE AISLADA | Se guardó configuración, inició sesión, creó producto/stock, abrió caja, agregó producto leyendo barcode y completó una venta en efectivo; inventario e historial mostraron los cambios. |
 | Persistencia tras reinicio | PASÓ EN BASE AISLADA | Tras cerrar y volver a abrir, el login volvió a funcionar y se mantuvieron folio, pago, movimientos y stock 19. SQLite se inspeccionó en modo solo lectura. |
+| Devolución parcial con SQLx | PASÓ EN SQLITE AISLADO | La prueba nativa Rust crea una venta, reembolsa parcialmente en efectivo, verifica stock y caja, reintenta idempotentemente y confirma rollback si el turno está cerrado. La interfaz Tauri de devolución sigue pendiente. |
 | Base comercial preexistente | SIN CAMBIOS | Se usó el identificador `com.medina-pos.validation`; no se abrió ni modificó `%APPDATA%\\com.alexis-marquez.medina-pos`. |
 | Instalación MSI | PENDIENTE DE UAC | `ALLUSERS=1`; la sesión no es administradora y no se inició una elevación sin autorización interactiva. |
 | Inspección de módulos/migraciones | PASÓ | Se identificaron 13 migraciones, módulos UI, comandos, servicios y repositorios. |

@@ -5,10 +5,12 @@
 - [x] Git inicializado en la raíz y commit inicial creado.
 - [x] MSVC x64 y Windows SDK 10.0.26100.0 detectados; Rust usa
   `x86_64-pc-windows-msvc`.
-- [x] `cargo check`, `cargo test` (18/18), `cargo fmt --check`,
+- [x] `cargo check`, `cargo test` (19/19), `cargo fmt --check`,
   `npm test` (25/25), `npm run test:db` (23/23) y `npm run build` pasaron.
 - [x] Tauri generó un EXE de release y MSI real en
   `ejecutable\entrega-2026-12-29`.
+- [x] `ejecutable\compilar.cmd` generó un EXE de release real en un directorio
+  `entrega-*` nuevo sin reemplazar los artefactos existentes.
 - [x] Prueba Tauri aislada: setup, login, producto, stock inicial, caja, barcode,
   cobro, historial e inventario; login/venta/stock sobrevivieron al reinicio.
 - [ ] Instalar el MSI por máquina y verificar inicio instalado. El paquete
@@ -47,42 +49,42 @@ de cobertura de integración específica, no por un bloqueo de MSVC.
 - [ ] Ejecutar la matriz ampliada de permisos Rust y pruebas de invocación de
   comandos desde una cuenta cajero; cubrir catálogo, inventario, ventas,
   clientes, caja, proveedores, compras, reportes, usuarios, configuración y
-  respaldos cuando MSVC esté disponible.
-- [ ] Compilar y probar los comandos SQLx/RBAC del catálogo con la toolchain
-  Windows disponible.
+  respaldos con pruebas de integración específicas.
+- [ ] Completar pruebas de integración SQLx/RBAC del catálogo en Windows.
 - [ ] Compilar y probar los comandos SQLx/RBAC de caja; verificar turnos,
   movimientos, gastos, idempotencia y diferencias en backend nativo.
 - [ ] Compilar y probar los comandos SQLx/RBAC de ventas; probar
   autorización de cajero, idempotencia, IVA incluido/desglosado y su snapshot,
   pagos divididos, reversiones completas y parciales, selección de turno,
   inventario, caja, reintentos concurrentes y rollback en backend nativo.
-- [x] Ejecutar las pruebas Rust nuevas de cálculo/reparto de devoluciones y
-  denegación directa de `return_sale` al cajero (`cargo test`, 18/18).
-- [ ] Completar integración real en Tauri de devoluciones y verificar que el
-  reembolso en efectivo requiera turno abierto.
+- [x] Ejecutar las pruebas Rust nuevas de cálculo/reparto de devoluciones,
+  denegación directa de `return_sale` al cajero y flujo SQLx de venta,
+  reembolso parcial, stock, salida de caja, reintento idempotente y rechazo con
+  turno cerrado (`cargo test`, 19/19).
+- [ ] Completar el flujo de devolución parcial desde la interfaz Tauri/WebView2;
+  la integración del servicio SQLx ya está probada en SQLite aislado.
 - [ ] Compilar y probar el CRUD/RBAC de clientes y la selección en POS en
   backend nativo.
-- [ ] Compilar y probar movimientos idempotentes de inventario/RBAC en SQLx
-  una vez disponible el linker de Windows.
+- [ ] Completar pruebas de integración SQLx/RBAC de movimientos de inventario.
 - [ ] Compilar y probar los agregados RBAC del dashboard en Tauri nativo.
 - [ ] Compilar y probar CRUD/RBAC, auditoría y agregados de proveedores en Tauri
-  nativo; Rust aún no pudo compilarse por falta de `link.exe`.
+  nativo; las pruebas de integración específicas siguen pendientes.
 - [ ] Compilar y probar recepción transaccional/idempotente de compras, costo,
-  existencias, movimientos y RBAC en Tauri nativo; Rust aún no pudo compilarse
-  por falta de `link.exe`.
+  existencias, movimientos y RBAC en Tauri nativo; las pruebas de integración
+  específicas siguen pendientes.
 - [ ] Compilar y probar agregados, periodos permitidos y RBAC de reportes en
-  Tauri nativo; Rust aún no pudo compilarse por falta de `link.exe`.
+  Tauri nativo; las pruebas de integración específicas siguen pendientes.
 - [ ] Compilar y probar administración/RBAC de usuarios, último administrador,
-  hashes Argon2 y revocación de sesiones en Tauri nativo; Rust aún no pudo
-  compilarse por falta de `link.exe`.
+  hashes Argon2 y revocación de sesiones en Tauri nativo; las pruebas de
+  integración específicas siguen pendientes.
 - [ ] Compilar y probar lectura/actualización transaccional de configuración y
-  autorización `settings:manage` en Tauri nativo; Rust aún no pudo compilarse
-  por falta de `link.exe`.
+  autorización `settings:manage` en Tauri nativo; las pruebas de integración
+  específicas siguen pendientes.
 - [ ] Compilar y ejecutar creación/restauración de respaldos con SQLx/Tauri;
   comprobar cierre y reinicio real, recuperación automática y snapshot previo
-  en Windows con el linker MSVC disponible.
+  en Windows.
 - [ ] Compilar y probar el bloqueo persistente de cinco intentos/15 minutos en
-  Tauri nativo; la prueba Rust está escrita pero falta MSVC `link.exe`.
+  Tauri nativo; queda pendiente la cobertura de integración.
 - [ ] Completar pruebas Rust de migraciones, persistencia y restricciones.
 
 ## Operaciones comerciales
@@ -93,8 +95,10 @@ de cobertura de integración específica, no por un bloqueo de MSVC.
 - [x] Implementar esquema, servicio transaccional y UI admin para devoluciones
   parciales, historial, idempotencia, cálculo histórico, inventario y caja;
   pruebas SQLite cubren devoluciones sucesivas, rollback y locking concurrente.
-- [ ] Ejecutar el servicio de devoluciones parciales de extremo a extremo con
-  SQLx/Tauri; Node verifica esquema y SQL, no sustituye esa integración.
+- [x] Integrar el servicio de devoluciones parciales con SQLx sobre SQLite en
+  memoria; verificar venta, reembolso, stock, caja, idempotencia y rollback
+  cuando el turno está cerrado.
+- [ ] Verificar el flujo completo de devolución desde la interfaz Tauri/WebView2.
 
 ## Frontend y entrega
 
