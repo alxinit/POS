@@ -1,0 +1,11 @@
+pub mod cash;
+pub mod customers;
+pub mod dashboard;
+pub mod inventory;
+pub mod products;
+pub mod purchases;
+pub mod reports;
+pub mod sales;
+pub mod settings;
+pub mod suppliers;
+pub mod users;
