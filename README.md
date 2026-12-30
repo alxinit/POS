@@ -124,3 +124,4 @@ Las migraciones SQLx se ejecutan automáticamente al abrir la aplicación nativa
 Los prerrequisitos MSVC/Windows SDK y los procedimientos de compilación,
 instalación, actualización y persistencia están en
 [documentation/windows-build-and-installation.md](./documentation/windows-build-and-installation.md).
+# POS
